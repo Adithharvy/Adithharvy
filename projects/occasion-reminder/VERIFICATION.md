@@ -1,47 +1,68 @@
 # Verification record
 
-Recorded 8 December 2026. This distinguishes executed checks from tests supplied for later execution.
+Recorded 8 December 2026. This distinguishes executed checks from remaining manual coverage.
 
-## Executed and passed
+## GitHub Actions result
+
+[Verify Occasio run 1 - successful](https://github.com/Adithharvy/Adithharvy/actions/runs/48071975192)
+
+Tested source commit: `b53c58bb57dc24d22797e66829c51d9b0bcdf521`.
+
+Environment: Java 17, Node.js 22 and an isolated PostgreSQL 16 service. `ENABLE_DB_TESTS=true` enabled database integration coverage; no backend tests were skipped.
 
 | Check | Result |
 | --- | --- |
-| Production `AnnualDates.java` compiled and executed through `DateRulesSmoke` | 14 checks passed: 12 shared vectors and 2 age/unknown-year checks |
-| Frontend helper/API-client tests with Node's built-in runner | 9 tests passed, 0 failed |
-| Frontend production build | Vite 6.4.6 successfully built 35 modules; output generated in `frontend/dist` |
-| Local application smoke check | Spring Boot started on port 8080 with PostgreSQL; frontend loaded; demo account login showed 1 occasion today, 3 upcoming and 5 total |
-| Source review | Owner checks, validation, transaction boundaries, date policy, environment-only credentials and frontend error/session handling reviewed |
-| Configuration/static checks | POM XML, application/Compose/CI YAML, package JSON, 21 relative frontend imports and README file links validated; CSS formatting preserved non-whitespace tokens |
+| AnnualDatesTest | 15 passed |
+| OccasionServiceTest | 4 passed |
+| CsvImportServiceTest | 3 passed |
+| ApiIntegrationTest against real PostgreSQL | 5 passed |
+| Backend total | 27 passed, 0 failures, 0 errors, 0 skipped |
+| Maven verify/package | BUILD SUCCESS |
+| Frontend helper/API-client tests | 9 passed, 0 failed |
+| Frontend production build | Successful Vite build |
 
-Java date vectors include a December/January rollover; today inclusion; non-leap observation before/on/after 28 February; leap-year 29 February; 2100 vs 2000; invalid 31 April and invalid month. The runner executes the actual production date class without framework stubs.
+Integration coverage includes registration/login and BCrypt storage, invalid tokens, cross-user read/write/delete denial, person ownership checks, occasion updates/deletion, chronological pagination across New Year, day-30 inclusion, filtering, SQL/Java date-policy parity, CSV rollback and successful unknown-year leap-day import.
 
-Commands (from the project root, with Java on PATH):
+## Other executed checks
+
+- Production `AnnualDates.java` compiled with Java 17 compatibility and ran through `DateRulesSmoke`: 14 checks passed.
+- Local Spring Boot startup on port 8080 with PostgreSQL, frontend loading and demo account login/dashboard display succeeded.
+- The local frontend's nine tests and Vite production build also passed.
+- POM XML, application/Compose/CI YAML, package JSON, relative frontend imports and README file links were checked.
+- Public-source selection excludes `.env`, local credentials, `node_modules`, build outputs and the database. Environment JWT/demo secret values were checked against the selected source before upload.
+
+Date vectors cover December/January rollover; today inclusion; non-leap observations before/on/after 28 February; leap-year 29 February; Gregorian 2100 vs 2000; invalid 31 April and invalid month. Unknown original years remain unknown.
+
+## Reproduce automated verification
+
+Follow the README to configure a disposable PostgreSQL database whose name ends in `_test`. The integration setup verifies that suffix before deleting its test users. Never target a working database.
 
 ```sh
-mkdir -p ../work/date-checks
-javac --release 17 -d ../work/date-checks backend/src/main/java/com/adith/reminder/occasion/AnnualDates.java scripts/DateRulesSmoke.java
-java -cp ../work/date-checks DateRulesSmoke backend/src/test/resources/date-cases.csv
-node --test frontend/test/*.test.js
+export DB_URL=jdbc:postgresql://localhost:5432/occasions_test
+export DB_USER=occasions
+export DB_PASSWORD=your-local-test-database-password
+export ENABLE_DB_TESTS=true
+cd backend
+mvn verify
 ```
 
-Expected summary:
+Use the README's PowerShell environment syntax on Windows.
 
-```text
-14 date-rule checks passed against production AnnualDates.java
-tests 9
-pass 9
-fail 0
+Frontend:
+
+```sh
+cd frontend
+npm ci
+npm test
+npm run build
 ```
 
-## Supplied, not yet executed
+The repository-root workflow `.github/workflows/occasion-reminder.yml` supplies its own isolated PostgreSQL database. Local environment files are not uploaded to CI.
 
-- Full Maven verify/package and JUnit/Mockito test suite. Spring Boot itself compiled and started successfully in the local smoke check.
-- Real PostgreSQL/Flyway/MockMvc integration tests, including SQL-vs-Java date parity and ownership isolation.
-- Docker image builds and Compose startup.
-- Browser UI, keyboard accessibility, mobile layout and end-to-end workflows.
+## Still unverified
 
-Initial dependency downloads were unavailable in the restricted environment. Java 21, Maven 3.9.9 and PostgreSQL 16 were subsequently configured for local execution. The local application smoke check and frontend build succeeded. A separate `mvn -o -B verify` attempt could not execute the JUnit suite because Surefire 3.5.6 was not cached, and the restricted environment could not download it. The passed smoke/helper/build checks do **not** establish that every backend test or full application workflow passes.
+- Application Docker image builds and full Compose startup (CI uses PostgreSQL as a service, not the application Dockerfiles).
+- Every browser interaction, keyboard accessibility, mobile viewport and full manual review checklist.
+- Optional stretch features such as message delivery, lead times and ICS export; these are not implemented.
 
-## Before submitting
-
-Run `scripts/verify.ps1` or `sh scripts/verify.sh` on a network-enabled development machine. For integration coverage, configure a disposable database ending in `_test` and set `ENABLE_DB_TESTS=true` as explained in the README. CI provides an equivalent isolated PostgreSQL test job. Complete the README's manual review checklist and update this record with actual results before claiming full verification. The generated npm lockfile is now included.
+Initial package downloads were restricted in the authoring environment; an offline local Maven attempt could not resolve an uncached Surefire plugin. The subsequent successful GitHub Actions run above provides the full Maven/JUnit/PostgreSQL evidence. Do not treat local smoke checks as a substitute for the remaining manual coverage.

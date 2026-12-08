@@ -28,9 +28,9 @@ In the instructions below, "project root" means this directory containing `backe
 
 ## Verification status — read before submitting
 
-The local environment ran **14 checks against the production Java date-policy class**, **9 frontend helper/API-client tests**, and a successful **Vite production build**. The app also started locally with PostgreSQL, and the demo account displayed its saved dashboard data. See [VERIFICATION.md](VERIFICATION.md) for the scope of these checks.
+**GitHub Actions passed all 27 backend tests, including 5 real PostgreSQL integration tests, all 9 frontend tests, the Maven package build and the Vite production build.** [View the successful verification run](https://github.com/Adithharvy/Adithharvy/actions/runs/48071975192). The app also started locally with PostgreSQL, and the demo account displayed its saved dashboard data. See [VERIFICATION.md](VERIFICATION.md) for the scope of these checks.
 
-Full Maven/JUnit execution, PostgreSQL integration tests, Docker builds and the complete manual checklist remain **unverified**. The local Maven test attempt could not resolve an uncached Surefire plugin in the restricted environment. CI is supplied to run the full suite against isolated PostgreSQL. Do not describe unexecuted tests as passed.
+Application Docker image builds and the complete manual UI checklist remain **unverified**. CI verifies the backend against a real isolated PostgreSQL service, but does not exercise every browser interaction or build the application containers. Do not describe these unexecuted checks as passed.
 
 ## Quick start with Docker (recommended)
 
