@@ -1,0 +1,10 @@
+.env
+**/target/
+**/node_modules/
+**/dist/
+*.log
+.idea/
+.vscode/
+.DS_Store
+playwright-report/
+test-results/
