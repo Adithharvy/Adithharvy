@@ -1,0 +1,40 @@
+name: Verify app
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: occasions_test
+          POSTGRES_USER: occasions
+          POSTGRES_PASSWORD: ci-test-password-only
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U occasions -d occasions_test"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      DB_URL: jdbc:postgresql://localhost:5432/occasions_test
+      DB_USER: occasions
+      DB_PASSWORD: ci-test-password-only
+      ENABLE_DB_TESTS: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      - run: mvn -B verify
+        working-directory: backend
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+        working-directory: frontend
+      - run: npm test && npm run build
+        working-directory: frontend
