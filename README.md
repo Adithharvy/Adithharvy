@@ -1,4 +1,13 @@
-# Python, SQL and machine learning
+# Python, SQL, machine learning and full-stack development
+
+## Full-stack project · Occasio
+
+[Birthday and Occasion Reminder — source and setup](projects/occasion-reminder)
+
+React, Spring Boot and PostgreSQL application with JWT authentication, user-scoped REST APIs, annual recurrence and leap-day handling, a 30-day dashboard, a monthly calendar, search/filtering and validated CSV import.
+
+Includes Flyway migrations, JUnit/Mockito tests, a frontend dependency lockfile, Docker/local setup instructions and a [verification record](projects/occasion-reminder/VERIFICATION.md). Built with AI assistance; scope and usage are documented in the project README.
+
 
 ## Maritime and Earth observation demos
 

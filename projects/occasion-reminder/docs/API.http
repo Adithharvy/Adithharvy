@@ -1,0 +1,52 @@
+@base = http://localhost:8080/api
+@token = paste-token-from-register-or-login
+@occasionId = paste-an-owned-occasion-id
+
+### Register (use an address you control for a real account)
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{"email":"reviewer@example.com","password":"local-review-password"}
+
+### Log in
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{"email":"reviewer@example.com","password":"local-review-password"}
+
+### Create a leap-day birthday with an unknown year
+POST {{base}}/occasions
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"personName":"Leela Menon","type":"BIRTHDAY","title":"Birthday","month":2,"day":29,"year":null,"category":"Family","notes":"Gift idea: tea and books"}
+
+### List the next annual occurrence of every match
+GET {{base}}/occasions?page=0&size=20&search=Leela
+Authorization: Bearer {{token}}
+
+### Bounded date range; adjust the year to the current app year or later
+GET {{base}}/occasions?from=2026-12-28&to=2027-01-27&page=0&size=20
+Authorization: Bearer {{token}}
+
+### Get one
+GET {{base}}/occasions/{{occasionId}}
+Authorization: Bearer {{token}}
+
+### Update
+PUT {{base}}/occasions/{{occasionId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"personName":"Leela Menon","type":"BIRTHDAY","title":"Birthday","month":2,"day":29,"year":2000,"category":"Family","notes":"Updated gift idea"}
+
+### Delete
+DELETE {{base}}/occasions/{{occasionId}}
+Authorization: Bearer {{token}}
+
+### People
+GET {{base}}/people?page=0&size=100
+Authorization: Bearer {{token}}
+
+### Health
+GET {{base}}/health
